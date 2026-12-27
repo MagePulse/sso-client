@@ -9,7 +9,9 @@ class SsoServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->mergeConfigFrom(__DIR__.'/../config/magepulse-sso.php', 'magepulse-sso');
+        // Not mergeConfigFrom(): it does nothing while the config is cached, so a cache made before this package was
+        // installed would stop the whole app. With such a cache the client ID is empty, and sign-in refuses until it is rebuilt.
+        config(['magepulse-sso' => (array) config('magepulse-sso') + (array) require __DIR__.'/../config/magepulse-sso.php']);
     }
 
     public function boot(): void
