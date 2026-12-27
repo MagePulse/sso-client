@@ -1,0 +1,54 @@
+{
+    "name": "magepulse/sso-client",
+    "description": "Sign in to a Laravel app with MagePulse Accounts (OpenID Connect).",
+    "type": "library",
+    "license": "MIT",
+    "support": {
+        "email": "support@magepulse.com",
+        "source": "https://github.com/MagePulse/sso-client",
+        "security": "https://github.com/MagePulse/sso-client/security/policy"
+    },
+    "require": {
+        "php": "^8.4",
+        "ext-openssl": "*",
+        "firebase/php-jwt": "^7.0",
+        "laravel/framework": "^13.0"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.9",
+        "laravel/pint": "^1.27",
+        "orchestra/testbench": "^11.0",
+        "phpunit/phpunit": "^12.5.23"
+    },
+    "autoload": {
+        "psr-4": {
+            "MagePulse\\Sso\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "MagePulse\\Sso\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "MagePulse\\Sso\\SsoServiceProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "lint": "pint --test",
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "test": "phpunit",
+        "check": [
+            "@lint",
+            "@analyse",
+            "@test"
+        ]
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable"
+}

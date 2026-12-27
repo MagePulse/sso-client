@@ -1,0 +1,11 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: max
+    configDirectories:
+        - config
+    paths:
+        - config
+        - routes
+        - src
