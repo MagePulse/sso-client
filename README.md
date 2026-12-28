@@ -22,6 +22,9 @@ for MagePulse's own apps and needs a client registered on Accounts. PHP 8.4 or l
    `{APP_URL}/auth/backchannel-logout` as the back-channel logout URI.
 6. Remove the app's own sign-in, registration, password, two-factor and passkey routes. Any that stay are a way round Accounts.
 
+After installing the package or changing these settings, run `php artisan config:clear` (or deploy again). Until then an app with
+a cached config keeps working, but sign-in says it is "not set up yet".
+
 The package adds the routes `login`, `sso.callback`, `logout` and `sso.backchannel-logout`, so the app must not define
 routes with those names. Laravel's `auth` middleware already sends guests to `login`.
 
