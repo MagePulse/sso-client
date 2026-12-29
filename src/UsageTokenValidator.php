@@ -14,6 +14,9 @@ class UsageTokenValidator
 
     public const PURPOSE = 'usage';
 
+    /** Accounts' tokens last 60 seconds. This stops a long-lived one being accepted by mistake. */
+    private const MAX_LIFETIME_SECONDS = 300;
+
     /**
      * @param  Closure(string): ?Key  $findKey  looks up a signing key by its key ID
      */
@@ -42,6 +45,9 @@ class UsageTokenValidator
         // The library checks these only when they are present.
         if (! is_int($claims['exp'] ?? null) || ! is_int($claims['iat'] ?? null)) {
             throw new SignInRefused('Usage token: no expiry or issue time.');
+        }
+        if ($claims['exp'] - $claims['iat'] > self::MAX_LIFETIME_SECONDS) {
+            throw new SignInRefused('Usage token: lasts too long.');
         }
         if (($claims['purpose'] ?? null) !== self::PURPOSE) {
             throw new SignInRefused('Usage token: wrong purpose.');

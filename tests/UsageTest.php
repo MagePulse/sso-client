@@ -60,6 +60,11 @@ class UsageTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_a_token_may_last_up_to_five_minutes(): void
+    {
+        $this->ask($this->accounts->usageToken(['exp' => ($now = time()) + 300, 'iat' => $now]))->assertOk();
+    }
+
     public function test_someone_the_app_does_not_know_gets_nothing_and_is_not_created(): void
     {
         $this->ask($this->accounts->usageToken(['sub' => 'nobody', 'email' => 'ada@example.test']))->assertOk()->assertExactJson(['figures' => []]);
@@ -96,6 +101,7 @@ class UsageTest extends TestCase
             'no expiry' => [['exp' => null], 'no expiry or issue time'],
             'issued in the future' => [['iat' => time() + 120, 'exp' => time() + 180], 'prior to'],
             'no issue time' => [['iat' => null], 'no expiry or issue time'],
+            'lasts too long' => [['iat' => time() - 1, 'exp' => time() + 300], 'lasts too long'],
             'another purpose' => [['purpose' => 'delete'], 'wrong purpose'],
             'no purpose' => [['purpose' => null], 'wrong purpose'],
             'no subject' => [['sub' => null], 'no subject'],

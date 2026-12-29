@@ -26,9 +26,7 @@ class UsageController
         }
 
         try {
-            // Not bearerToken(): that also reads the token from the address or the body.
-            $header = (string) $request->headers->get('Authorization');
-            $subject = $accounts->usageSubject(str_starts_with($header, 'Bearer ') ? substr($header, 7) : '');
+            $subject = $accounts->usageSubject((string) $request->bearerToken());
         } catch (SignInRefused $e) {
             Log::warning('Usage request refused: '.$e->getMessage());
 
