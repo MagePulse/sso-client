@@ -246,6 +246,12 @@ class BackChannelLogoutTest extends TestCase
         $this->assertSessionsLeft(self::EVERYONE);
     }
 
+    public function test_an_app_that_reports_no_usage_has_no_usage_endpoint(): void
+    {
+        $this->assertNull(Route::getRoutes()->getByName('sso.usage'));
+        $this->get('/auth/usage', ['Authorization' => 'Bearer '.$this->accounts->usageToken()])->assertNotFound();
+    }
+
     /**
      * Tests skip the CSRF check, so look at the route itself.
      */

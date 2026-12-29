@@ -40,6 +40,16 @@ abstract class LocalUsers implements ProvisionsUsers
     }
 
     /**
+     * The local user with exactly this Accounts ID, or null. Never makes or links one.
+     *
+     * @return TUser|null
+     */
+    public function knownUser(string $subject): (Model&Authenticatable)|null
+    {
+        return $this->findBySubject($subject);
+    }
+
+    /**
      * Sessions and the "remember me" cookie. An app with API tokens must revoke those itself.
      *
      * @param  TUser  $user

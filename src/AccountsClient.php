@@ -96,6 +96,19 @@ class AccountsClient
     }
 
     /**
+     * Whose figures Accounts is asking for. A copied token could only read the same counts for its last few seconds, so
+     * unlike a logout token it isn't remembered.
+     */
+    public function usageSubject(string $usageToken): string
+    {
+        try {
+            return (new UsageTokenValidator($this->jwks()->find(...), $this->issuer(), $this->config('client_id')))->validate($usageToken);
+        } catch (HttpClientException $e) {
+            throw $this->unavailable($e);
+        }
+    }
+
+    /**
      * Where to send the browser to end the Accounts session too.
      */
     public function endSessionUrl(?string $idToken): string
