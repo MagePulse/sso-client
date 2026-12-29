@@ -21,6 +21,9 @@ class SsoServiceProvider extends ServiceProvider
         }
 
         $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
+        if ($this->app->bound(ReportsUsage::class)) {
+            $this->loadRoutesFrom(__DIR__.'/../routes/usage.php');
+        }
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'magepulse-sso');
     }
 }

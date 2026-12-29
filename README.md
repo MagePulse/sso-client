@@ -103,6 +103,31 @@ should extend the resolver's `endSessions()`. Each logout token works once. The 
 400 for a bad token, 429 over 60 requests a minute, 500 if `SESSION_DRIVER` or `CACHE_STORE` can't do the job, and 503 when the signing keys
 can't be fetched. Accounts tries again after anything but a 2xx.
 
+## Figures on the Accounts dashboard
+
+An app can show a person up to 3 numbers on their Accounts dashboard, such as "Domains monitored: 12". This is optional. Bind a class
+in a service provider's `register()` method (not `boot()`, which is too late):
+
+```php
+$this->app->bind(ReportsUsage::class, DomainUsage::class);
+
+final class DomainUsage implements ReportsUsage
+{
+    public function usageFor(Authenticatable $user): array
+    {
+        return ['Domains monitored' => 12, 'Open problems' => 3];
+    }
+}
+```
+
+Count only what the person can see now, in the teams they belong to now. Labels are plain text of up to 40 characters and values are whole
+numbers from 0. Never put a name, domain or address in a label. Accounts gives up after 2 seconds.
+
+This adds `GET /auth/usage` (`sso.usage`). If routes are cached, cache them again. Then register `{APP_URL}/auth/usage` on Accounts as the usage
+address. Accounts sends a signed token for one person in the `Authorization` header. The answers are 200 with
+`{"figures": [{"label": "Domains monitored", "value": 12}]}` (an empty list for someone the app doesn't know), 401 for a bad token, 429 over
+300 requests a minute, and 503 when the signing keys can't be fetched. The resolver must extend `InviteOnly` or `OpenSignUp`.
+
 ## Threat model
 
 What the package defends against, and how:
@@ -116,6 +141,8 @@ What the package defends against, and how:
 | Session fixation                                               | A new session ID at sign-in                                                                                        |
 | Taking over a local user with an unverified or lookalike email | The table and guarantees above                                                                                     |
 | A replayed logout token                                        | Each token's ID is remembered until it expires                                                                     |
+| One kind of token used as another                              | Logout and usage tokens each need their own `typ` and claim; sign-in needs the `nonce` it sent                     |
+| Someone reading another person's figures                       | The person comes only from the signed token, which names one app and lasts 60 seconds                              |
 | Made-up key IDs used to flood Accounts with requests           | Unknown key IDs cause at most one refetch in 5 minutes; 60 sign-out requests a minute per address                  |
 | An old Accounts session passed off as a fresh sign-in          | After `prompt=login`, `auth_time` must be later than the request                                                   |
 | Redirects to another site                                      | The return address and the redirect URI never come from the request                                                |

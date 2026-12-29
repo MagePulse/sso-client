@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use MagePulse\Sso\LogoutTokenValidator;
+use MagePulse\Sso\UsageTokenValidator;
 use OpenSSLAsymmetricKey;
 use RuntimeException;
 use stdClass;
@@ -120,6 +121,25 @@ class FakeIdentityProvider
             'exp' => time() + 120,
             'jti' => (string) Str::uuid(),
             'events' => [LogoutTokenValidator::EVENT => new stdClass],
+            ...$claims,
+        ], fn ($value) => $value !== null), $this->key(), 'RS256', $this->kid, ['typ' => $type]);
+    }
+
+    /**
+     * What Accounts sends to ask for a person's usage figures.
+     *
+     * @param  array<string, mixed>  $claims  merged over a normal token's claims; null removes one
+     */
+    public function usageToken(array $claims = [], string $type = UsageTokenValidator::TYPE): string
+    {
+        return JWT::encode(array_filter([
+            'iss' => self::ISSUER,
+            'aud' => self::CLIENT_ID,
+            'sub' => '01JZZZZZZZZZZZZZZZZZZZZZZZ',
+            'iat' => time(),
+            'exp' => time() + 60,
+            'jti' => (string) Str::uuid(),
+            'purpose' => UsageTokenValidator::PURPOSE,
             ...$claims,
         ], fn ($value) => $value !== null), $this->key(), 'RS256', $this->kid, ['typ' => $type]);
     }
