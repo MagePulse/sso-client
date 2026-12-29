@@ -180,7 +180,19 @@ class UsageTest extends TestCase
 
     public function test_the_route_has_no_session_and_is_rate_limited(): void
     {
-        $this->assertSame(['throttle:300,1'], Route::getRoutes()->getByName('sso.usage')?->gatherMiddleware());
+        $this->assertSame(['throttle:300,1,sso-usage'], Route::getRoutes()->getByName('sso.usage')?->gatherMiddleware());
+    }
+
+    /**
+     * Both kinds of request come from Accounts' one address, so they need separate limits.
+     */
+    public function test_asking_for_usage_does_not_use_up_the_sign_out_limit(): void
+    {
+        for ($i = 0; $i < 60; $i++) {
+            $this->get('/auth/usage')->assertUnauthorized();
+        }
+
+        $this->post('/auth/backchannel-logout', ['logout_token' => $this->accounts->logoutToken()])->assertOk();
     }
 
     private function assertRefused(string $reason, string $token): void
