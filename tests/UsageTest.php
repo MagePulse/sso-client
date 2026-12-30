@@ -186,7 +186,7 @@ class UsageTest extends TestCase
 
     public function test_the_route_has_no_session_and_is_rate_limited(): void
     {
-        $this->assertSame(['throttle:300,1,sso-usage'], Route::getRoutes()->getByName('sso.usage')?->gatherMiddleware());
+        $this->assertSame(['throttle:sso-usage'], Route::getRoutes()->getByName('sso.usage')?->gatherMiddleware());
     }
 
     /**
