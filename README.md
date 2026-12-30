@@ -28,6 +28,31 @@ a cached config keeps working, but sign-in says it is "not set up yet".
 The package adds the routes `login`, `sso.callback`, `logout` and `sso.backchannel-logout`, so the app must not define
 routes with those names. Laravel's `auth` middleware already sends guests to `login`.
 
+## Rate limits
+
+Every route the package adds has its own limit. Over it, the answer is 429 until the minute is up.
+
+| Route                                      | Requests a minute | Setting              |
+| ------------------------------------------ | ----------------- | -------------------- |
+| `login`                                    | 20                | `login`              |
+| `sso.callback`                             | 20                | `callback`           |
+| `logout`                                   | 20                | `logout`             |
+| `sso.backchannel-logout`                   | 60                | `backchannel-logout` |
+| `sso.usage` (see the dashboard figures)    | 300               | `usage`              |
+
+The limit is for each user when someone is signed in, and otherwise for each IP address. People signing in from one office share
+an address, so raise `login` and `callback` if many of them do so at once. In the app's `config/magepulse-sso.php`, set only
+the ones to change:
+
+```php
+return [
+    'rate_limits' => ['login' => 40, 'callback' => 40],
+];
+```
+
+Behind a proxy such as Cloudflare, the app must see each visitor's own address (nginx's `real_ip` settings, or Laravel's
+`TrustProxies`). Otherwise all visitors share one limit.
+
 ## Who gets in
 
 The app binds `MagePulse\Sso\ProvisionsUsers`. Two implementations are included, and an app can write its own.
@@ -100,7 +125,7 @@ Signing out of the app also ends the Accounts session, by sending the browser to
 When someone signs out of Accounts, it posts a signed logout token to `/auth/backchannel-logout`. The app then deletes
 that person's rows in `sessions` and clears their "remember me" token. It doesn't revoke API tokens: an app that has them
 should extend the resolver's `endSessions()`. Each logout token works once. The answers are 200 (also for someone the app doesn't know),
-400 for a bad token, 429 over 60 requests a minute, 500 if `SESSION_DRIVER` or `CACHE_STORE` can't do the job, and 503 when the signing keys
+400 for a bad token, 429 over the rate limit, 500 if `SESSION_DRIVER` or `CACHE_STORE` can't do the job, and 503 when the signing keys
 can't be fetched. Accounts tries again after anything but a 2xx.
 
 ## Figures on the Accounts dashboard
@@ -126,7 +151,7 @@ numbers from 0. Never put a name, domain or address in a label. Accounts gives u
 This adds `GET /auth/usage` (`sso.usage`). If routes are cached, cache them again. Then register `{APP_URL}/auth/usage` on Accounts as the usage
 address. Accounts sends a signed token for one person in the `Authorization` header. The answers are 200 with
 `{"figures": [{"label": "Domains monitored", "value": 12}]}` (an empty list for someone the app doesn't know), 401 for a bad token, 429 over
-300 requests a minute, and 503 when the signing keys can't be fetched. The resolver must extend `InviteOnly` or `OpenSignUp`.
+the rate limit, and 503 when the signing keys can't be fetched. The resolver must extend `InviteOnly` or `OpenSignUp`.
 
 ## Threat model
 
@@ -145,6 +170,7 @@ What the package defends against, and how:
 | Someone reading another person's figures                       | The person comes only from the signed token, which names one app and lasts 60 seconds                              |
 | Made-up key IDs used to flood Accounts with requests           | Unknown key IDs cause at most one refetch in 5 minutes; 60 sign-out requests a minute per address                  |
 | An old Accounts session passed off as a fresh sign-in          | After `prompt=login`, `auth_time` must be later than the request                                                   |
+| Flooding the sign-in routes                                    | A rate limit on every route, for each user or IP address                                                           |
 | Redirects to another site                                      | The return address and the redirect URI never come from the request                                                |
 | Secrets in logs                                                | Refusals log a reason, never a token, code or secret                                                               |
 

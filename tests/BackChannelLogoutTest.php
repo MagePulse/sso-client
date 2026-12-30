@@ -257,7 +257,7 @@ class BackChannelLogoutTest extends TestCase
      */
     public function test_the_route_has_no_session_or_csrf_check_and_is_rate_limited(): void
     {
-        $this->assertSame(['throttle:60,1'], Route::getRoutes()->getByName('sso.backchannel-logout')?->gatherMiddleware());
+        $this->assertSame(['throttle:sso-backchannel-logout'], Route::getRoutes()->getByName('sso.backchannel-logout')?->gatherMiddleware());
         $this->get('/auth/backchannel-logout')->assertMethodNotAllowed();
     }
 
