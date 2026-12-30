@@ -10,8 +10,8 @@ use LogicException;
 
 class SsoServiceProvider extends ServiceProvider
 {
-    /** Requests a minute. Accounts sends every sign-out message and usage request from one address, so those are higher. */
-    private const RATE_LIMITS = ['login' => 20, 'callback' => 20, 'logout' => 20, 'backchannel-logout' => 60, 'usage' => 300];
+    /** Requests a minute. People in one office share an address, and Accounts sends all sign-out messages and usage requests from one. */
+    private const RATE_LIMITS = ['login' => 60, 'callback' => 30, 'logout' => 20, 'backchannel-logout' => 60, 'usage' => 300];
 
     public function register(): void
     {

@@ -18,8 +18,8 @@ return [
     // Where to go after sign-in when no page was asked for.
     'home' => '/dashboard',
 
-    // Requests a minute, for each user when signed in and otherwise for each IP address. The defaults are 20 for "login",
-    // "callback" and "logout", 60 for "backchannel-logout" and 300 for "usage". Set only the ones to change: ['login' => 40].
+    // Requests a minute, for each user when signed in and otherwise for each IP address. The defaults are 60 for "login",
+    // 30 for "callback", 20 for "logout", 60 for "backchannel-logout" and 300 for "usage". Set only the ones to change: ['login' => 120].
     'rate_limits' => [],
 
 ];

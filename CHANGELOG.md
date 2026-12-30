@@ -6,8 +6,8 @@ Versions follow [Semantic Versioning](https://semver.org). For 1.1.0 and earlier
 
 ### Added
 
-- Rate limits on `login`, `sso.callback` and `logout`: 20 requests a minute for each user, or each IP address when signed out.
-  They can be changed with `rate_limits` in the app's `config/magepulse-sso.php`.
+- Rate limits on `login` (60 requests a minute), `sso.callback` (30) and `logout` (20), for each user, or each IP address when
+  signed out. They can be changed with `rate_limits` in the app's `config/magepulse-sso.php`.
 
 ### Changed
 

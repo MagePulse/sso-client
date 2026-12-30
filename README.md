@@ -34,8 +34,8 @@ Every route the package adds has its own limit. Over it, the answer is 429 until
 
 | Route                                      | Requests a minute | Setting              |
 | ------------------------------------------ | ----------------- | -------------------- |
-| `login`                                    | 20                | `login`              |
-| `sso.callback`                             | 20                | `callback`           |
+| `login`                                    | 60                | `login`              |
+| `sso.callback`                             | 30                | `callback`           |
 | `logout`                                   | 20                | `logout`             |
 | `sso.backchannel-logout`                   | 60                | `backchannel-logout` |
 | `sso.usage` (see the dashboard figures)    | 300               | `usage`              |
@@ -46,7 +46,7 @@ the ones to change:
 
 ```php
 return [
-    'rate_limits' => ['login' => 40, 'callback' => 40],
+    'rate_limits' => ['login' => 120, 'callback' => 60],
 ];
 ```
 

@@ -35,8 +35,8 @@ class RateLimitTest extends TestCase
         return $this->withServerVariables(['REMOTE_ADDR' => $ip])->call($method, $path);
     }
 
-    #[TestWith(['GET', '/login', 20])]
-    #[TestWith(['GET', '/auth/callback', 20])]
+    #[TestWith(['GET', '/login', 60])]
+    #[TestWith(['GET', '/auth/callback', 30])]
     #[TestWith(['POST', '/logout', 20])]
     #[TestWith(['POST', '/auth/backchannel-logout', 60])]
     #[TestWith(['GET', '/auth/usage', 300])]
@@ -99,7 +99,7 @@ class RateLimitTest extends TestCase
         config(['magepulse-sso.rate_limits' => ['callback' => $limit]]);
 
         $this->assertSame('2', $this->send('GET', '/auth/callback')->headers->get('X-RateLimit-Limit'));
-        $this->assertSame('20', $this->send('GET', '/login')->headers->get('X-RateLimit-Limit'));
+        $this->assertSame('60', $this->send('GET', '/login')->headers->get('X-RateLimit-Limit'));
         $this->send('GET', '/auth/callback');
         $this->send('GET', '/auth/callback')->assertTooManyRequests();
     }
@@ -112,6 +112,6 @@ class RateLimitTest extends TestCase
     {
         config(['magepulse-sso.rate_limits.login' => $limit]);
 
-        $this->assertSame('20', $this->send('GET', '/login')->headers->get('X-RateLimit-Limit'));
+        $this->assertSame('60', $this->send('GET', '/login')->headers->get('X-RateLimit-Limit'));
     }
 }
