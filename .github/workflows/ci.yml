@@ -1,9 +1,9 @@
 name: ci
 
 on:
+    # No paths-ignore: the branch rules require these checks, so a PR that skips them can't be merged.
     pull_request:
         types: [opened, synchronize, reopened, ready_for_review]
-        paths-ignore: ['**/*.md']
 
 permissions:
     contents: read
